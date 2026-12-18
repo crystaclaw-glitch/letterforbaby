@@ -32,7 +32,7 @@ section{position:fixed;inset:0;display:none;padding:56px 18px 24px;flex-directio
 #bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--pink),var(--wine));z-index:60;transition:width .3s}
 #ui{position:fixed;left:10px;right:10px;top:calc(10px + var(--safe));z-index:60;display:flex;gap:8px;align-items:center;pointer-events:none}#ui>*{pointer-events:auto}
 .chip{width:38px;height:38px;border-radius:50%;background:var(--cream);color:var(--wine);border:2px solid var(--wine);font-size:1.2rem;box-shadow:0 4px 14px #0003;display:grid;place-items:center}
-#top{visibility:hidden}#top.on{visibility:visible}
+#mus.off{opacity:.45}#top{visibility:hidden}#top.on{visibility:visible}
 #toast{position:fixed;left:50%;top:calc(18px + var(--safe));transform:translate(-50%,-90px);background:var(--cream);color:var(--wine);padding:12px 20px;border-radius:99px;border:2px solid var(--pink);z-index:90;transition:.4s;font-family:'Caveat';font-size:1.3rem;max-width:90vw;box-shadow:0 8px 24px #0004}
 #toast.on{transform:translate(-50%,0)}
 #cur{position:fixed;width:18px;height:18px;margin:-9px;border-radius:50%;border:2px solid var(--pink);pointer-events:none;z-index:99;display:none;transition:transform .15s}
@@ -158,8 +158,9 @@ section{position:fixed;inset:0;display:none;padding:56px 18px 24px;flex-directio
 </style>
 </head>
 <body class="lock">
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
 <div id="bar"></div><div id="cur"></div><div id="toast"></div>
-<div id="ui"><button class="chip" id="top" aria-label="Back to top">↑</button></div>
+<div id="ui"><button class="chip" id="top" aria-label="Back to top">↑</button><button class="chip" id="mus" aria-label="Toggle music" style="margin-left:auto">♪</button></div>
 <canvas id="cv"></canvas>
 <div id="cm"></div>
 <div id="lb"><img alt="Baby"></div>
@@ -239,6 +240,12 @@ const IMG=['img/booth.jpg','img/p1.jpg','img/p2.jpg'];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
 const surprises=['Psst. You look lovely tonight.','Plot twist: this one is for you.','You found a secret star ✦','Good taste, clicking the shiny things.','Keep going, it gets better.','Made with a slightly nervous heart.'];
 document.addEventListener('click',e=>{const s=e.target.closest('.star');if(s){toast(surprises[Math.random()*surprises.length|0])}});
+
+/* music: mulai otomatis di sentuhan/klik pertama (browser butuh interaksi dulu) */
+const bgm=$('#bgm');bgm.volume=.7;let musicOn=true;
+function playMusic(){if(!musicOn)return;bgm.play().then(()=>$('#mus').classList.remove('off')).catch(()=>{})}
+['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,function f(){playMusic();if(!bgm.paused)['click','touchend','keydown'].forEach(x=>document.removeEventListener(x,f))}));
+$('#mus').onclick=e=>{e.stopPropagation();if(bgm.paused){musicOn=true;playMusic()}else{musicOn=false;bgm.pause();$('#mus').classList.add('off')}};
 
 /* cursor + sparkle trail */
 const cur=$('#cur');let lt=0;
